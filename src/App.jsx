@@ -115,17 +115,12 @@ export default function App() {
   // ---- Game lifecycle ----
 
   const resetGame = useCallback(() => {
-    let next = pickSolution()
-    // Avoid immediately repeating the same word when possible.
-    while (SOLUTIONS.length > 1 && next === solutionWord) {
-      next = pickSolution()
-    }
-    setSolutionWord(next)
+    setSolutionWord(pickSolution())
     setCurrentGuess('')
     setPastGuesses([])
     setGameStatus(GAME_STATUS.IN_PROGRESS)
     setMessage('')
-  }, [solutionWord])
+  }, [])
 
   const isGameOver = gameStatus !== GAME_STATUS.IN_PROGRESS
 
