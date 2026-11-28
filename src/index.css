@@ -1,0 +1,370 @@
+/* ===== Design tokens ===== */
+:root {
+  --bg: #121213;
+  --surface: #1e1e1e;
+  --border: #3a3a3c;
+  --text: #ffffff;
+  --text-dim: #818384;
+  --green: #6aaa64;
+  --yellow: #c9b458;
+  --gray: #787c7e;
+  --key-bg: #818384;
+  --tile-size: 62px;
+  --tile-gap: 5px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Helvetica Neue', Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ===== App shell ===== */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.app__header {
+  width: 100%;
+  max-width: 520px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.app__title {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: 0.25em;
+  font-weight: 700;
+}
+
+.app__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.app__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 12px 32px;
+  width: 100%;
+  max-width: 520px;
+}
+
+/* ===== Game board ===== */
+.game-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tile-gap);
+}
+
+.row {
+  display: flex;
+  gap: var(--tile-gap);
+  perspective: 500px;
+}
+
+.tile {
+  width: var(--tile-size);
+  height: var(--tile-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--border);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* Empty slot on the active row */
+.tile--empty {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Letter currently being typed */
+.tile--filled {
+  border-color: var(--text-dim);
+  animation: pop 0.1s ease-in-out;
+}
+
+/* Submitted tile colors (classic Wordle palette) */
+.tile--correct,
+.tile--present,
+.tile--absent {
+  color: #fff;
+}
+
+.tile--correct {
+  --tile-color: var(--green);
+}
+
+.tile--present {
+  --tile-color: var(--yellow);
+}
+
+.tile--absent {
+  --tile-color: var(--gray);
+}
+
+.tile--correct,
+.tile--present,
+.tile--absent {
+  background-color: var(--tile-color);
+  border-color: var(--tile-color);
+  /* Staggered flip reveal; backwards fill keeps tiles dark during the delay. */
+  animation: flip 0.5s ease var(--delay, 0s) backwards;
+}
+
+/* Shake when an incomplete guess is submitted */
+.row--shake {
+  animation: shake 0.4s ease;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { border-color: var(--border); }
+  50% { border-color: #4a4a4c; }
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+    background-color: var(--bg);
+    border-color: var(--border);
+  }
+  50% {
+    transform: rotateX(90deg);
+    background-color: var(--bg);
+    border-color: var(--border);
+  }
+  50.01% {
+    background-color: var(--tile-color);
+    border-color: var(--tile-color);
+  }
+  100% {
+    transform: rotateX(0);
+    background-color: var(--tile-color);
+    border-color: var(--tile-color);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+/* ===== Transient message ===== */
+.message {
+  min-height: 1.4em;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--text);
+  color: #121213;
+  padding: 8px 16px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.message:empty {
+  visibility: hidden;
+}
+
+.message:not(:empty) {
+  opacity: 1;
+}
+
+/* ===== Virtual keyboard ===== */
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 500px;
+  user-select: none;
+}
+
+.keyboard--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.keyboard__row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.key {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  border: none;
+  border-radius: 4px;
+  background: var(--key-bg);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.key:hover {
+  background: #9a9c9d;
+}
+
+.key:active {
+  transform: scale(0.96);
+}
+
+.key--wide {
+  flex: 1.5;
+  font-size: 0.75rem;
+}
+
+/* Keyboard mirrors the grid color codes */
+.key--correct {
+  background: var(--green);
+}
+
+.key--present {
+  background: var(--yellow);
+}
+
+.key--absent {
+  background: var(--gray);
+}
+
+.key--correct:hover,
+.key--present:hover,
+.key--absent:hover {
+  filter: brightness(1.1);
+}
+
+/* ===== Game over modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 40px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+  animation: modal-in 0.25s ease;
+}
+
+@keyframes modal-in {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal__title {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+}
+
+.modal__title--win {
+  color: var(--green);
+}
+
+.modal__title--lose {
+  color: var(--yellow);
+}
+
+.modal__text {
+  margin: 0 0 16px;
+  color: var(--text-dim);
+  font-size: 0.95rem;
+}
+
+.modal__solution {
+  display: inline-block;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  padding: 8px 16px;
+  margin-bottom: 20px;
+  background: var(--green);
+  border-radius: 6px;
+}
+
+.modal__button {
+  border: none;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 12px 28px;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.modal__button:hover {
+  filter: brightness(1.1);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+  :root {
+    --tile-size: 52px;
+  }
+
+  .key {
+    height: 50px;
+    font-size: 0.8rem;
+  }
+
+  .app__title {
+    font-size: 1.6rem;
+  }
+}
